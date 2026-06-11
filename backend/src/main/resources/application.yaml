@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: blaze-stream-backend
+
+# Custom application resource endpoints
+api:
+  url: "http://localhost:8080"
+
+# --- CUSTOM PROPERTY CONFIGURATION FOR YOUR SINK FUNCTIONS ---
+projectx:
+    signalr-endpoint: "http://localhost:8080/hub"
+    api-endpoint: "https://api.topstepx.com/api/"
+
+backtest:
+    filepath: "/app/market-data/NQ_futures_data.tsf"
+
+flink:
+  #source-provider: "signalr-source-provider"
+  #source-provider-classname: "net.daveray.flink.SignalRSourceProvider"
+  source-provider: "file-backtest-source-provider"
+  source-provider-classname: "net.daveray.flink.FileBacktestSourceProvider"
+  # Route traffic to the container service name inside the private virtual grid
+  #connection-string: "jdbc:postgresql://postgres:5432/blazestreamdb"
+  dynamodb:
+    # Points to your local Docker Compose database endpoint rather than AWS public infrastructure
+    endpoint: "http://dynamodb:8000"
+  # Target properties pointing to your companion flink-jobmanager container
+  jobmanager:
+    host: "flink-jobmanager"
+    port: 8081
+    jar-path: "/app/target/blaze-stream.jar"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+

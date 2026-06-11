@@ -1,0 +1,52 @@
+
+
+# ==========================================
+# 1. Java & Maven Build Outputs
+# ==========================================
+target/
+*.jar
+*.war
+*.ear
+*.rar
+*.class
+.mtj.tmp/
+*.attachments
+*.source
+hs_err_pid*
+replay_pid*
+
+# ==========================================
+# 2. Eclipse IDE Artifacts
+# ==========================================
+.metadata/
+bin/
+tmp/
+.project
+.classpath
+.settings/
+.factorypath
+*.launch
+.config/
+.lazycode/
+
+# ==========================================
+# 3. Docker & Compose Runtime State
+# ==========================================
+.docker/
+docker-compose.override.yml
+*.dockerignore.msi
+# Only ignore data volumes if they persist local state on your laptop
+#data/
+db_data/
+
+# ==========================================
+# 4. OS & Environment Context (Fedora/Linux)
+# ==========================================
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.log
+.env
+.env.local
+
