@@ -22,7 +22,24 @@
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <flink.version>1.19.0</flink.version>
+        <!-- aws.sdk.version>2.25.0</ aws.sdk.version -->
+        <aws.sdk.version>2.20.144</aws.sdk.version>
+        
     </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- The official public AWS SDK v2 Bill of Materials -->
+            <dependency>
+                <groupId>software.amazon.awssdk</groupId>
+                <artifactId>bom</artifactId>
+                <version>${aws.sdk.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
 
     <dependencies>
         <dependency>
@@ -58,6 +75,17 @@
             <version>${flink.version}</version>
             <scope>compile</scope>
         </dependency>
+		<!-- Formatted specifically for Flink 1.19 engines -->
+		<dependency>
+		    <groupId>org.apache.flink</groupId>
+		    <artifactId>flink-connector-dynamodb</artifactId>
+		    <version>4.3.0-1.19</version> 
+		</dependency>
+        <!-- flink pub sub sink builder -->
+		<dependency>
+		    <groupId>io.lettuce</groupId>
+		    <artifactId>lettuce-core</artifactId>
+		</dependency>
         <!-- Apache Flink Test Utilities -->
         <dependency>
             <groupId>org.apache.flink</groupId>
@@ -68,7 +96,6 @@
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
-            <version>2.17.1</version>
         </dependency>
         <!-- Source: https://mvnrepository.com/artifact/org.apache.flink/flink-shaded-jackson -->
         <dependency>
@@ -77,11 +104,17 @@
             <version>2.14.2-17.0</version>
             <scope>compile</scope>
         </dependency>
+        
+        <!-- dynamodb -->
         <dependency>
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>dynamodb</artifactId>
-            <version>2.25.0</version>
+        </dependency>        
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>dynamodb-enhanced</artifactId>
         </dependency>
+        
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
@@ -90,16 +123,19 @@
         <dependency>
             <groupId>io.opentelemetry</groupId>
             <artifactId>opentelemetry-exporter-otlp</artifactId>
-            <version>1.32.0</version>
-        </dependency>
+            </dependency>
         <!-- projectx consumer https://gateway.docs.projectx.com/ -->
         <dependency>
             <groupId>com.microsoft.signalr</groupId>
             <artifactId>signalr</artifactId>
             <version>8.0.0</version>
         </dependency>
+        <dependency>
+        	<groupId>org.springframework.boot</groupId>
+        	<artifactId>spring-boot-configuration-processor</artifactId>
+        	<optional>true</optional>
+        </dependency>
     </dependencies>
-
 
     <build>
         <plugins>

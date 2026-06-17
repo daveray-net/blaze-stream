@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss,SSS} %-5p %-60c %x - %m%n"/>
+        </Console>
+    </Appenders>
+
+    <Loggers>
+        <!-- Silence verbose Flink initialization and internal startup chatter -->
+        <Logger name="org.apache.flink.runtime.rest.RestClient" level="WARN"/>
+        <Logger name="org.apache.flink.runtime.dispatcher.DispatcherRestEndpoint" level="WARN"/>
+        <Logger name="org.apache.flink.runtime.entrypoint.ClusterEntrypoint" level="WARN"/>
+
+        <!-- Root Logger configuration -->
+        <Root level="INFO">
+            <AppenderRef ref="Console"/>
+        </Root>
+    </Loggers>
+</Configuration>

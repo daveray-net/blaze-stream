@@ -1,15 +1,12 @@
 package net.daveray.flink.provider.file;
 
 import org.apache.flink.streaming.api.functions.source.SourceFunction;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.stereotype.Component;
 
 import net.daveray.flink.provider.FlinkSourceProvider;
-
-import java.io.BufferedReader;
-import java.io.FileReader;
 
 @Configuration
 @Component

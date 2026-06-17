@@ -22,17 +22,20 @@ public class StreamingJson implements Runnable {
     @Autowired
     private FlinkJobRunner jobRunner;
 
-    @Override
-    @EventListener(ApplicationReadyEvent.class)
+    //@Override
+    //@EventListener(ApplicationReadyEvent.class)
     public void run() {
         executor.submit(() -> {
             // Build the processing pipeline step-by-step
+        	System.out.println("StreamingJson:: new Orchestrator()");
+
             Orchestrator orchestrator = new Orchestrator()
                 .add(new TimeSeriesAggregator()) // Step 1: Align times to 2m windows
                 .add(new JsonCandleWrapper());   // Step 2: Format and wrap into JSON
 
             // Hand the configured pipeline over to the Flink runner
             jobRunner.supply(orchestrator);
+        	System.out.println("StreamingJson:: jobRunner.supply(orchestrator)");
         });
     }
 }

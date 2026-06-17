@@ -17,12 +17,41 @@ WORKDIR /app/target/classes
 RUN jar -cvf /app/target/blaze-stream.jar net/
 
 WORKDIR /app/target
-#RUN jar -xvf blaze-stream-backend-1.0.0-SNAPSHOT.jar "BOOT-INF/lib/flink-shaded-jackson*"
-#RUN unzip -j blaze-stream-backend-1.0.0-SNAPSHOT.jar "BOOT-INF/lib/flink-shaded-jackson*" -d .
-RUN unzip -j $(ls *SNAPSHOT.jar) "BOOT-INF/lib/flink-shaded-jackson*" -d .
-#RUN unzip -j $(ls *SNAPSHOT.jar) "BOOT-INF/lib/jackson-databind*" -d .
 
-
+RUN jar_file=$(ls *SNAPSHOT.jar) && unzip -j "$jar_file" \
+        "BOOT-INF/lib/flink-shaded-jackson*" \ 
+        "BOOT-INF/lib/lettuce-core*" \ 
+        "BOOT-INF/lib/flink-connector-dynamodb*" \ 
+        "BOOT-INF/lib/utils-*" \ 
+        "BOOT-INF/lib/netty-transport-4*" \ 
+        "BOOT-INF/lib/flink-shaded-netty*" \ 
+        "BOOT-INF/lib/netty-common*" \ 
+        "BOOT-INF/lib/reactive-streams*" \ 
+        "BOOT-INF/lib/netty-handler-4*" \ 
+        "BOOT-INF/lib/netty-resolver-4.*" \ 
+        "BOOT-INF/lib/reactor-core*" \ 
+        "BOOT-INF/lib/netty-buffer*" \ 
+        "BOOT-INF/lib/netty-codec-4*" \ 
+        "BOOT-INF/lib/dynamodb*" \ 
+        "BOOT-INF/lib/aws-core-*" \ 
+        "BOOT-INF/lib/sdk-core-*" \
+        "BOOT-INF/lib/auth-*" \ 
+        "BOOT-INF/lib/http-client-spi-*" \ 
+        "BOOT-INF/lib/flink-connector-aws-base-*" \ 
+        "BOOT-INF/lib/sts-*" \
+        "BOOT-INF/lib/netty-nio-client-*" \ 
+        "BOOT-INF/lib/regions-*" \ 
+        "BOOT-INF/lib/profiles-*" \ 
+        "BOOT-INF/lib/json-utils-*" \ 
+        "BOOT-INF/lib/third-party-jackson-core-*" \
+        "BOOT-INF/lib/endpoints-spi-*" \
+        "BOOT-INF/lib/metrics-spi-*" \
+        "BOOT-INF/lib/aws-json-protocol-*" \ 
+        "BOOT-INF/lib/protocol-core-*" \
+        "BOOT-INF/lib/netty-codec-http*" \ 
+        -d .
+        
+        
 # Runtime stage
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app

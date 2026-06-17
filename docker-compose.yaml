@@ -1,0 +1,103 @@
+#version: '3.8'
+
+services:
+  # 1. The Streaming Pipeline Bridge (Ultra Light)
+  redis-broker:
+    image: redis:7-alpine
+    container_name: blaze-stream-redis
+    ports:
+      - "6379:6379"
+    deploy:
+      resources:
+        limits:
+          memory: 50M
+    volumes:
+      - ./data:/app/dynamodb-data:Z
+
+  # 2. The Persistent DB (Optimized Java Footprint)
+  dynamodb-local:
+    image: amazon/dynamodb-local:2.5.2
+    container_name: blaze-stream-dynamodb
+    privileged: true
+    ports:
+      - "8000:8000"
+    # Mount local data so it persists when container stops, avoiding -inMemory RAM inflation
+    volumes:
+      #- "./dynamodb_data:/home/dynamodblocal/data"
+      - ./data/dynamodb:/app/dynamodb-data:Z
+
+    command: "-jar DynamoDBLocal.jar -dbPath /app/dynamodb-data -sharedDb"
+    environment:
+      # CRITICAL: Restrict the underlying Java JVM inside the container
+      _JAVA_OPTIONS: "-Xms128m -Xmx256m"
+    deploy:
+      resources:
+        limits:
+          memory: 300M
+
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      DYNAMODB_ENDPOINT: http://blaze-stream-dynamodb:8000
+    depends_on:
+      - dynamodb-local
+#    volumes:
+#      - ./data:/app/data:Z
+  
+  backend-test:
+    profiles: ["test"] # docker compose --profile test run --rm backend-test
+
+    build:
+      context: ./backend
+      target: builder # use the cached maven/source environment
+    volumes:
+      - ./backend:/app:Z # mounts local folder so code updates are live
+    working_dir: /app
+    environment:
+        DYNAMODB_AWS_ENDPOINT: http://blaze-stream-dynamodb:8000 # local dynamodb
+    command: mvn test
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+  flink-jobmanager:
+    image: flink:1.19-scala_2.12-java17
+    command: jobmanager
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./data:/app/market-data:Z
+      - ./log4j-console.xml:/opt/flink/conf/log4j-console.properties
+      - shared-classes:/app/target:Z
+    environment:
+      - JOB_MANAGER_RPC_ADDRESS=flink-jobmanager
+
+  flink-taskmanager:
+    image: flink:1.19-scala_2.12-java17
+    command: taskmanager
+    depends_on:
+      - flink-jobmanager
+    volumes:
+      - ./data:/app/market-data:Z
+      - ./log4j-console.xml:/opt/flink/conf/log4j-console.properties
+      - shared-classes:/app/target:Z
+    environment:
+      - JOB_MANAGER_RPC_ADDRESS=flink-jobmanager
+      - FLINK_LOG_STDOUT=/opt/flink/log/flink--taskexecutor-.out
+      - FLINK_LOG_TO_CONSOLE=true
+      
+volumes:
+    shared-classes:
+    #shared-data:
+        
+networks:
+  default:
+    name: blaze-stream-network
+    
+

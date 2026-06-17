@@ -18,17 +18,58 @@ flink:
   #source-provider: "signalr-source-provider"
   #source-provider-classname: "net.daveray.flink.SignalRSourceProvider"
   source-provider: "file-backtest-source-provider"
-  source-provider-classname: "net.daveray.flink.FileBacktestSourceProvider"
-  # Route traffic to the container service name inside the private virtual grid
-  #connection-string: "jdbc:postgresql://postgres:5432/blazestreamdb"
-  dynamodb:
-    # Points to your local Docker Compose database endpoint rather than AWS public infrastructure
-    endpoint: "http://dynamodb:8000"
-  # Target properties pointing to your companion flink-jobmanager container
+  source-provider-classname: "net.daveray.flink.provider.file.FileBacktestSourceProvider"
+  
   jobmanager:
     host: "flink-jobmanager"
     port: 8081
     jar-path: "/app/target/blaze-stream.jar"
+    redis-client-jar-path: "/app/target/lettuce-core-6.3.2.RELEASE.jar"
+    dynamodb-connector-jar-path: "/app/target/flink-connector-dynamodb-4.3.0-1.19.jar"
+    utils-jar-path: "/app/target/utils-2.20.144.jar"
+    reactive-streams-jar-path: "/app/target/reactive-streams-1.0.4.jar"
+    reactor-core-jar-path: "/app/target/reactor-core-3.6.6.jar"
+    netty-jar-path: "/app/target/netty-transport-4.1.110.Final.jar"
+    netty-common-jar-path: "/app/target/netty-common-4.1.110.Final.jar"
+    netty-handler-jar-path: "/app/target/netty-handler-4.1.110.Final.jar"
+    netty-resolver-jar-path: "/app/target/netty-resolver-4.1.110.Final.jar"
+    netty-buffer-jar-path: "/app/target/netty-buffer-4.1.110.Final.jar"
+    netty-codec-jar-path: "/app/target/netty-codec-4.1.110.Final.jar"
+    dynamodb-jar-path: "/app/target/dynamodb-2.20.144.jar"
+    aws-core-jar-path: "/app/target/aws-core-2.20.144.jar"
+    sdk-core-jar-path: "/app/target/sdk-core-2.20.144.jar"
+    auth-jar-path: "/app/target/auth-2.20.144.jar"
+    http-client-jar-path: "/app/target/http-client-spi-2.20.144.jar"
+    aws-base-jar-path: "/app/target/flink-connector-aws-base-4.3.0-1.19.jar"
+    sts-jar-path: "/app/target/sts-2.20.144.jar"
+    netty-client-jar-path: "/app/target/netty-nio-client-2.20.144.jar"
+    regions-jar-path: "/app/target/regions-2.20.144.jar"
+    profiles-jar-path: "/app/target/profiles-2.20.144.jar"
+    json-utils-jar-path: "/app/target/json-utils-2.20.144.jar"
+    third-party-jackson-jar-path: "/app/target/third-party-jackson-core-2.20.144.jar"
+    endpoints-spi-jar-path: "/app/target/endpoints-spi-2.20.144.jar"
+    metrics-spi-jar-path: "/app/target/metrics-spi-2.20.144.jar"
+    aws-json-protocol-jar-path: "/app/target/aws-json-protocol-2.20.144.jar"
+    protocol-core-jar-path: "/app/target/protocol-core-2.20.144.jar"
+    netty-codec-http2-jar-path: "/app/target/netty-codec-http2-4.1.110.Final.jar"
+    netty-codec-http-jar-path: "/app/target/netty-codec-http-4.1.110.Final.jar"
+
+    
+# local Docker Compose database endpoint rather than AWS public infrastructure
+dynamodb:
+  aws:
+    region: us-east-1
+    endpoint: http://blaze-stream-dynamodb:8000
+    credentials:
+      provider: BASIC
+      provider.basic:
+          accesskeyid: dummy
+          secretkey: dummy
+
+#"redis://password@" + host + ":" + port;
+redis:
+  url: "redis://password@redis-broker:6379/0"
+  channel: "market-data"
 
 management:
   endpoints:

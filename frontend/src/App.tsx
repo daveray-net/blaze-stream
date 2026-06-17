@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 // 1. Make sure to import the streaming component!
 import StreamingData from "./StreamingData";
+import { RedisStream } from './RedisStream'; 
 import axios from "axios";
 
 function App() {
@@ -38,6 +39,9 @@ function App() {
 
     {/* 4. DROP THE COMPONENT HERE. It will manage its own fetch stream! */}
     <StreamingData />
+    <hr/>
+    <RedisStream />
+    <hr/>
 
     <div style={{ margin: "20px 0", padding: "20px", border: "1px solid #ccc", borderRadius: "8px" }}>
     <h2>Backend Response:</h2>
