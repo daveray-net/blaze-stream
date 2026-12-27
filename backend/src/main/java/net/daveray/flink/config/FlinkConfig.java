@@ -108,6 +108,32 @@ public class FlinkConfig {
     @Value("${flink.jobmanager.netty-codec-http-jar-path}")
     private String nettyCodecHttpJar;
     
+    @Value("${flink.jobmanager.signalr-jar-path}")
+    private String signalrJar;   
+
+    @Value("${flink.jobmanager.slf4j-api-jar-path}")
+    private String slf4jApiJar;
+    
+    @Value("${flink.jobmanager.google-gson-jar-path}")
+    private String GoogleGsonJar;
+    
+    @Value("${flink.jobmanager.rxjava-jar-path}")
+    private String rxjavaJar;
+
+    @Value("${flink.jobmanager.okhttp-jar-path}")
+    private String okhttpJar;
+
+    @Value("${flink.jobmanager.kotlin-stdlib-jar-path}")
+    private String kotlinStdlibJar;
+
+    @Value("${flink.jobmanager.okio-jar-path}")
+    private String okioJar;
+
+    @Value("${flink.jobmanager.okio-jvm-jar-path}")
+    private String okioJvmJar;    
+    
+    
+    
     @Bean StreamExecutionEnvironment streamExecutionEnvironment() {
         System.out.println("FlinkConfig:: Connecting client environment to remote JobManager at " + host + ":" + port);
         System.out.println("FlinkConfig:: providing: "+jarPath);
@@ -140,6 +166,13 @@ public class FlinkConfig {
         System.out.println("FlinkConfig:: providing: "+protocolCoreJar);
         System.out.println("FlinkConfig:: providing: "+nettyCodecHttp2Jar);
         System.out.println("FlinkConfig:: providing: "+nettyCodecHttpJar);
+        System.out.println("FlinkConfig:: providing: "+signalrJar);
+        System.out.println("FlinkConfig:: providing: "+slf4jApiJar);
+        System.out.println("FlinkConfig:: providing: "+GoogleGsonJar);
+        System.out.println("FlinkConfig:: providing: "+rxjavaJar);
+        System.out.println("FlinkConfig:: providing: "+okhttpJar);
+        System.out.println("FlinkConfig:: providing: "+okioJar);
+        System.out.println("FlinkConfig:: providing: "+kotlinStdlibJar);        
         
         // Construct an external cluster client execution handle and link the jar file asset
         return StreamExecutionEnvironment.createRemoteEnvironment(
@@ -174,7 +207,16 @@ public class FlinkConfig {
             awsJsonProtocolJar,
             protocolCoreJar,
             nettyCodecHttp2Jar,
-            nettyCodecHttpJar
+            nettyCodecHttpJar,
+            signalrJar,
+            slf4jApiJar,
+            GoogleGsonJar,
+            rxjavaJar,
+            okhttpJar,
+            okioJar,
+            okioJvmJar,
+            kotlinStdlibJar            
         );
+        
     }
 }

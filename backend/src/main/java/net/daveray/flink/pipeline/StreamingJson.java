@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import net.daveray.flink.executor.FlinkJobRunner;
 import net.daveray.flink.transformer.JsonCandleWrapper;
 import net.daveray.flink.transformer.TimeSeriesAggregator;
+import net.daveray.flink.transformer.GatewayTradeTransformer;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -30,6 +31,7 @@ public class StreamingJson implements Runnable {
         	System.out.println("StreamingJson:: new Orchestrator()");
 
             Orchestrator orchestrator = new Orchestrator()
+            	.add(new GatewayTradeTransformer()) // Step 0: Map raw ProjectX GatewayTrade JSON into your tabular format
                 .add(new TimeSeriesAggregator()) // Step 1: Align times to 2m windows
                 .add(new JsonCandleWrapper());   // Step 2: Format and wrap into JSON
 

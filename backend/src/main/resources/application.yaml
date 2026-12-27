@@ -8,17 +8,23 @@ api:
 
 # --- CUSTOM PROPERTY CONFIGURATION FOR YOUR SINK FUNCTIONS ---
 projectx:
-    signalr-endpoint: "http://localhost:8080/hub"
+    #https://rtc.topstepx.com/hubs/user?access_token=YOUR_JWT_TOKEN'
+    signalr-market-endpoint: "https://rtc.topstepx.com/hubs/market"
+    signalr-connect-timeout-ms: 15000 
+    signalr-keep-alive-ms: 15000
+    stream-throttle-ms: 5000
     api-endpoint: "https://api.topstepx.com/api/"
+    contract-id: ${CONTRACT_ID:CON.F.US.MNQ.H27}
+    session-token: "${API_SESSION_TOKEN}"
 
 backtest:
     filepath: "/app/market-data/NQ_futures_data.tsf"
 
 flink:
-  #source-provider: "signalr-source-provider"
-  #source-provider-classname: "net.daveray.flink.SignalRSourceProvider"
-  source-provider: "file-backtest-source-provider"
-  source-provider-classname: "net.daveray.flink.provider.file.FileBacktestSourceProvider"
+  source-provider: "signalr-source-provider"
+  source-provider-classname: "net.daveray.flink.provider.sigr.SignalRSourceProvider"
+  #source-provider: "file-backtest-source-provider"
+  #source-provider-classname: "net.daveray.flink.provider.file.FileBacktestSourceProvider"
   
   jobmanager:
     host: "flink-jobmanager"
@@ -53,7 +59,14 @@ flink:
     protocol-core-jar-path: "/app/target/protocol-core-2.20.144.jar"
     netty-codec-http2-jar-path: "/app/target/netty-codec-http2-4.1.110.Final.jar"
     netty-codec-http-jar-path: "/app/target/netty-codec-http-4.1.110.Final.jar"
-
+    signalr-jar-path: "/app/target/signalr-8.0.0.jar"
+    slf4j-api-jar-path: "/app/target/slf4j-api-2.0.13.jar"
+    google-gson-jar-path: "/app/target/gson-2.10.1.jar"
+    rxjava-jar-path: "/app/target/rxjava-3.1.8.jar"
+    okhttp-jar-path: "/app/target/okhttp-4.12.0.jar"
+    kotlin-stdlib-jar-path: "/app/target/kotlin-stdlib-1.9.24.jar"
+    okio-jar-path: "/app/target/okio-3.6.0.jar"
+    okio-jvm-jar-path: "/app/target/okio-jvm-3.6.0.jar"    
     
 # local Docker Compose database endpoint rather than AWS public infrastructure
 dynamodb:

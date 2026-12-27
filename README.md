@@ -15,8 +15,70 @@
 
 -----
 
+---
+
+## 🚧 Prerequisites & Authentication
+
+Before starting the Docker Compose stack, you must export a valid **TopstepX / ProjectX** session JWT into your shell environment as `API_SESSION_TOKEN`. Without this token, the Flink `SignalRMarketSource` task will fail to authenticate (`HTTP 401`) against the ProjectX Market Hub (`https://topstepx.com`).
+
+### 🔑 1. Generate a Session Token
+Request a session JWT using your **TopstepX platform username** (not your email address) and your API key from **TopstepX → Settings → API**:
+
+```bash
+#!/bin/bash
+# Execute curl, parse token with jq, and export it
+export USERNAME=`_your_projectx_username_`
+export APIKEY=`_your_projectx_apikey_`
+export API_SESSION_TOKEN=$(curl -s -X 'POST' \
+  'https://api.topstepx.com/api/Auth/loginKey' \
+  -H 'accept: text/plain' \
+  -H 'Content-Type: application/json' \
+  -d "{
+    \"userName\": \"$USERNAME\",
+    \"apiKey\": \"$APIKEY\"
+  }" | jq -r '.token')
+unset USERNAME
+unset APIKEY
+
+```
+
+Verify that the token populated cleanly (should not be empty or `null`):
+
+```bash
+echo "Token length: \${#API_SESSION_TOKEN}"
+```
+
+### 📜 2. Optional: Override the Default Contract ID
+The pipeline defaults to **`CON.F.US.MNQ.H27`**. To stream a different futures contract, export `CONTRACT_ID` in the same shell session before starting the stack:
+
+```bash
+export CONTRACT_ID="CON.F.US.MNQ.H27"
+```
+
+### 🎬 3. Start the Stack
+Run Docker Compose from the same terminal session so the environment variables are passed into the Spring Boot backend container:
+
+```bash
+docker compose up
+```
+
+> **Note:** Session tokens expire after 24 hours. If the Flink job fails with a `401` exception in the Flink JobManager UI (`http://localhost:8081`), regenerate `API_SESSION_TOKEN` and restart the stack.
+
 
 ---
+
+### 💻 Flink Dashboard
+http://localhost:8081/#/overview
+
+### 📊 BlazeStream Engine - UI
+http://localhost:3000/
+
+> ⌛ **:** Start the stream by loading/reloading the Engine UI.
+
+---
+
+---
+
 
 ### 🛠️ Local Development & Testing Loop
 

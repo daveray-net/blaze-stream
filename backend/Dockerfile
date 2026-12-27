@@ -8,10 +8,14 @@ RUN apk add --no-cache maven
 
 # 2. Copy ONLY the files you actually have on your laptop
 COPY pom.xml ./
+# Use a BuildKit cache mount so Maven downloads are cached across image builds
+RUN --mount=type=cache,target=/root/.m2 mvn dependency:go-offline -B
+
 COPY src ./src
 
 # 3. Build using standard 'mvn' (NO wrapper script needed!)
-RUN mvn clean package -DskipTests
+#RUN mvn clean package -DskipTests
+RUN --mount=type=cache,target=/root/.m2 mvn clean package -DskipTests
 
 WORKDIR /app/target/classes
 RUN jar -cvf /app/target/blaze-stream.jar net/
@@ -49,6 +53,14 @@ RUN jar_file=$(ls *SNAPSHOT.jar) && unzip -j "$jar_file" \
         "BOOT-INF/lib/aws-json-protocol-*" \ 
         "BOOT-INF/lib/protocol-core-*" \
         "BOOT-INF/lib/netty-codec-http*" \ 
+        "BOOT-INF/lib/signalr-*" \
+        "BOOT-INF/lib/slf4j-api-*" \
+        "BOOT-INF/lib/gson-*" \
+        "BOOT-INF/lib/rxjava-*" \       
+        "BOOT-INF/lib/okhttp-*" \       
+        "BOOT-INF/lib/okio-*" \       
+        "BOOT-INF/lib/kotlin-stdlib-*" \
+        "BOOT-INF/lib/okio-*" \
         -d .
         
         

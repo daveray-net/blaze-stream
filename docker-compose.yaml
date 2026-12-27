@@ -23,8 +23,19 @@ services:
       - "8000:8000"
     # Mount local data so it persists when container stops, avoiding -inMemory RAM inflation
     volumes:
-      #- "./dynamodb_data:/home/dynamodblocal/data"
       - ./data/dynamodb:/app/dynamodb-data:Z
+
+#    Properties:
+#        TableName: my-table
+#        PrimaryKey:
+#          Name: MyPrimaryKey
+#          Type: String
+#        ProvisionedThroughput:
+#          ReadCapacityUnits: 5
+#          WriteCapacityUnits: 5
+#        Tags:
+#          Department: Engineering
+#          AppType: Serverless
 
     command: "-jar DynamoDBLocal.jar -dbPath /app/dynamodb-data -sharedDb"
     environment:
@@ -41,11 +52,14 @@ services:
       - "8080:8080"
     environment:
       DYNAMODB_ENDPOINT: http://blaze-stream-dynamodb:8000
+      SESSION_TOKEN: ${API_SESSION_TOKEN}
+      CONTRACT_ID: ${CONTRACT_ID:-CON.F.US.MNQ.H27}
     depends_on:
       - dynamodb-local
-#    volumes:
+    volumes:
+      - maven-repo:/root/.m2:Z # <--- Global shared Maven repository cache
 #      - ./data:/app/data:Z
-  
+
   backend-test:
     profiles: ["test"] # docker compose --profile test run --rm backend-test
 
@@ -54,9 +68,11 @@ services:
       target: builder # use the cached maven/source environment
     volumes:
       - ./backend:/app:Z # mounts local folder so code updates are live
+      - maven-repo:/root/.m2:Z # <--- Global shared Maven repository cache
     working_dir: /app
     environment:
         DYNAMODB_AWS_ENDPOINT: http://blaze-stream-dynamodb:8000 # local dynamodb
+        SESSION_TOKEN: ${API_SESSION_TOKEN}
     command: mvn test
 
   frontend:
@@ -91,13 +107,14 @@ services:
       - JOB_MANAGER_RPC_ADDRESS=flink-jobmanager
       - FLINK_LOG_STDOUT=/opt/flink/log/flink--taskexecutor-.out
       - FLINK_LOG_TO_CONSOLE=true
-      
+
 volumes:
     shared-classes:
+    maven-repo:
     #shared-data:
-        
+
 networks:
   default:
     name: blaze-stream-network
-    
+
 
